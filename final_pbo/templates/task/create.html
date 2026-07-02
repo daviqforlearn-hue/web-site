@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Buat Tugas Baru - Task Management System{% endblock %}
+
+{% block container_class %}container{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-4">
+            <i class="fas fa-plus-circle text-primary"></i> Buat Tugas Baru
+        </h1>
+
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-4">
+                <form method="POST" novalidate>
+                    <!-- Title Field -->
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">
+                            <i class="fas fa-heading text-primary"></i> Judul Tugas
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-lg" 
+                            id="title" 
+                            name="title" 
+                            required
+                            placeholder="Contoh: Menyelesaikan laporan akhir bulan"
+                            value="{{ request.form.get('title', '') }}"
+                            maxlength="255"
+                        >
+                        <small class="form-text text-muted d-block mt-2">
+                            Maksimal 255 karakter. <span id="title-count">0</span>/255
+                        </small>
+                    </div>
+
+                    <!-- Description Field -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-bold">
+                            <i class="fas fa-align-left text-primary"></i> Deskripsi (Opsional)
+                        </label>
+                        <textarea 
+                            class="form-control" 
+                            id="description" 
+                            name="description" 
+                            rows="4"
+                            placeholder="Tambahkan detail atau catatan untuk tugas ini..."
+                            maxlength="1000"
+                        >{{ request.form.get('description', '') }}</textarea>
+                        <small class="form-text text-muted d-block mt-2">
+                            <span id="desc-count">0</span>/1000 karakter
+                        </small>
+                    </div>
+
+                    <div class="row">
+                        <!-- Priority Field -->
+                        <div class="col-md-6 mb-4">
+                            <label for="priority" class="form-label fw-bold">
+                                <i class="fas fa-signal text-primary"></i> Prioritas
+                            </label>
+                            <select class="form-select form-select-lg" id="priority" name="priority" required>
+                                <option value="1">
+                                    <i class="fas fa-arrow-down"></i> Low (Rendah)
+                                </option>
+                                <option value="2" selected>
+                                    <i class="fas fa-minus"></i> Medium (Sedang)
+                                </option>
+                                <option value="3">
+                                    <i class="fas fa-arrow-up"></i> High (Tinggi)
+                                </option>
+                                <option value="4">
+                                    <i class="fas fa-exclamation"></i> Urgent (Sangat Penting)
+                                </option>
+                            </select>
+                            <small class="form-text text-muted d-block mt-2">
+                                Pilih tingkat urgensi tugas
+                            </small>
+                        </div>
+
+                        <!-- Deadline Field -->
+                        <div class="col-md-6 mb-4">
+                            <label for="deadline" class="form-label fw-bold">
+                                <i class="fas fa-calendar-alt text-primary"></i> Deadline
+                            </label>
+                            <input 
+                                type="datetime-local" 
+                                class="form-control form-control-lg" 
+                                id="deadline" 
+                                name="deadline" 
+                                required
+                            >
+                            <small class="form-text text-muted d-block mt-2">
+                                Tanggal dan waktu harus di masa depan
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Priority Info Box -->
+                    <div class="alert alert-info mb-4" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-lightbulb"></i> Panduan Prioritas
+                        </h6>
+                        <ul class="mb-0 small">
+                            <li><strong>Low:</strong> Tidak mendesak, dapat dikerjakan di waktu luang</li>
+                            <li><strong>Medium:</strong> Penting namun masih ada waktu</li>
+                            <li><strong>High:</strong> Sangat penting, butuh perhatian segera</li>
+                            <li><strong>Urgent:</strong> Kritis dan deadline sangat dekat</li>
+                        </ul>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+                        <a href="{{ url_for('list_tasks') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-times-circle"></i> Batal
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check-circle"></i> Buat Tugas
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="alert alert-warning mt-4" role="alert">
+            <i class="fas fa-star"></i>
+            <strong>Tips:</strong>
+            <ul class="mb-0 mt-2 small">
+                <li>Berikan judul yang jelas dan spesifik</li>
+                <li>Atur deadline yang realistis</li>
+                <li>Prioritas yang tepat membantu Anda fokus pada tugas yang paling penting</li>
+                <li>Gunakan deskripsi untuk mencatat detail penting atau subtask</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+// Character counter untuk title
+const titleInput = document.getElementById('title');
+const titleCount = document.getElementById('title-count');
+titleInput.addEventListener('input', function() {
+    titleCount.textContent = this.value.length;
+});
+
+// Character counter untuk description
+const descInput = document.getElementById('description');
+const descCount = document.getElementById('desc-count');
+descInput.addEventListener('input', function() {
+    descCount.textContent = this.value.length;
+});
+
+// Set minimum datetime ke sekarang + 1 jam
+const deadlineInput = document.getElementById('deadline');
+function setMinDeadline() {
+    const now = new Date();
+    now.setHours(now.getHours() + 1);
+    const minDateTime = now.toISOString().slice(0, 16);
+    deadlineInput.min = minDateTime;
+}
+window.addEventListener('load', setMinDeadline);
+</script>
+{% endblock %}

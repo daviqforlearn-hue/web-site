@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Tugas - Task Management System{% endblock %}
+
+{% block container_class %}container{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-4">
+            <i class="fas fa-edit text-primary"></i> Edit Tugas
+        </h1>
+
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-light border-bottom">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    Dibuat: {{ task.created_at.strftime('%d %B %Y pukul %H:%M') }}
+                </small>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="POST" novalidate>
+                    <!-- Title Field -->
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">
+                            <i class="fas fa-heading text-primary"></i> Judul Tugas
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-lg" 
+                            id="title" 
+                            name="title" 
+                            required
+                            placeholder="Contoh: Menyelesaikan laporan akhir bulan"
+                            value="{{ task.title }}"
+                            maxlength="255"
+                        >
+                        <small class="form-text text-muted d-block mt-2">
+                            Maksimal 255 karakter. <span id="title-count">{{ task.title|length }}</span>/255
+                        </small>
+                    </div>
+
+                    <!-- Description Field -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-bold">
+                            <i class="fas fa-align-left text-primary"></i> Deskripsi (Opsional)
+                        </label>
+                        <textarea 
+                            class="form-control" 
+                            id="description" 
+                            name="description" 
+                            rows="4"
+                            placeholder="Tambahkan detail atau catatan untuk tugas ini..."
+                            maxlength="1000"
+                        >{{ task.description or '' }}</textarea>
+                        <small class="form-text text-muted d-block mt-2">
+                            <span id="desc-count">{{ (task.description or '')|length }}</span>/1000 karakter
+                        </small>
+                    </div>
+
+                    <div class="row">
+                        <!-- Status Field -->
+                        <div class="col-md-6 mb-4">
+                            <label for="status" class="form-label fw-bold">
+                                <i class="fas fa-list-check text-primary"></i> Status
+                            </label>
+                            <select class="form-select form-select-lg" id="status" name="status" required>
+                                <option value="pending" {% if task.status == 'pending' %}selected{% endif %}>
+                                    <i class="fas fa-circle"></i> Pending (Tertunda)
+                                </option>
+                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>
+                                    <i class="fas fa-spinner"></i> In Progress (Sedang Dikerjakan)
+                                </option>
+                                <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>
+                                    <i class="fas fa-check-circle"></i> Completed (Selesai)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Priority Field -->
+                        <div class="col-md-6 mb-4">
+                            <label for="priority" class="form-label fw-bold">
+                                <i class="fas fa-signal text-primary"></i> Prioritas
+                            </label>
+                            <select class="form-select form-select-lg" id="priority" name="priority" required>
+                                <option value="1" {% if task.priority == 1 %}selected{% endif %}>
+                                    Low (Rendah)
+                                </option>
+                                <option value="2" {% if task.priority == 2 %}selected{% endif %}>
+                                    Medium (Sedang)
+                                </option>
+                                <option value="3" {% if task.priority == 3 %}selected{% endif %}>
+                                    High (Tinggi)
+                                </option>
+                                <option value="4" {% if task.priority == 4 %}selected{% endif %}>
+                                    Urgent (Sangat Penting)
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Deadline Field -->
+                    <div class="mb-4">
+                        <label for="deadline" class="form-label fw-bold">
+                            <i class="fas fa-calendar-alt text-primary"></i> Deadline
+                        </label>
+                        <input 
+                            type="datetime-local" 
+                            class="form-control form-control-lg" 
+                            id="deadline" 
+                            name="deadline" 
+                            required
+                            value="{{ deadline_formatted }}"
+                        >
+                        <small class="form-text text-muted d-block mt-2">
+                            {% if task.is_overdue %}
+                            <span class="text-danger">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Tugas ini sudah {{ task.days_until_deadline * -1 }} hari melewati deadline
+                            </span>
+                            {% elif task.status == 'completed' %}
+                            <span class="text-success">
+                                <i class="fas fa-check"></i>
+                                Tugas selesai pada {{ task.completed_at.strftime('%d %B %Y pukul %H:%M') }}
+                            </span>
+                            {% else %}
+                            <span class="text-info">
+                                <i class="fas fa-clock"></i>
+                                Sisa {{ task.days_until_deadline }} hari
+                            </span>
+                            {% endif %}
+                        </small>
+                    </div>
+
+                    <!-- Task Info Box -->
+                    <div class="alert alert-light border mb-4" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle text-info"></i> Informasi Tugas
+                        </h6>
+                        <dl class="row small mb-0">
+                            <dt class="col-sm-4">Status Saat Ini:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-{% if task.status == 'completed' %}success{% elif task.status == 'in_progress' %}primary{% else %}secondary{% endif %}">
+                                    {{ task.status_label }}
+                                </span>
+                            </dd>
+                            
+                            <dt class="col-sm-4">Prioritas Saat Ini:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-{% if task.priority == 4 %}danger{% elif task.priority == 3 %}warning{% elif task.priority == 2 %}info{% else %}success{% endif %}">
+                                    {{ task.priority_label }}
+                                </span>
+                            </dd>
+
+                            <dt class="col-sm-4">Terakhir Diubah:</dt>
+                            <dd class="col-sm-8">
+                                <small>{{ task.updated_at.strftime('%d %B %Y pukul %H:%M') }}</small>
+                            </dd>
+                        </dl>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                        <div class="d-grid gap-2 d-sm-flex">
+                            <a href="{{ url_for('list_tasks') }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                        </div>
+                        <div class="d-grid gap-2 d-sm-flex">
+                            <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}" style="display: inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tugas ini? Tindakan ini tidak dapat dibatalkan.');">
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="fas fa-trash-alt"></i> Hapus
+                                </button>
+                            </form>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Simpan Perubahan
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="alert alert-info mt-4" role="alert">
+            <i class="fas fa-lightbulb"></i>
+            <strong>Tips Manajemen Tugas:</strong>
+            <ul class="mb-0 mt-2 small">
+                <li>Ubah status menjadi "In Progress" saat Anda mulai mengerjakan tugas</li>
+                <li>Tandai sebagai "Completed" ketika tugas selesai</li>
+                <li>Naikkan prioritas jika tugas menjadi lebih penting</li>
+                <li>Update deadline jika perlu memberikan waktu tambahan</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+// Character counter untuk title
+const titleInput = document.getElementById('title');
+const titleCount = document.getElementById('title-count');
+titleInput.addEventListener('input', function() {
+    titleCount.textContent = this.value.length;
+});
+
+// Character counter untuk description
+const descInput = document.getElementById('description');
+const descCount = document.getElementById('desc-count');
+descInput.addEventListener('input', function() {
+    descCount.textContent = this.value.length;
+});
+</script>
+{% endblock %}

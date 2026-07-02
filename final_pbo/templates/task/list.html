@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Tugas - Task Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-list-check text-primary"></i> Daftar Tugas Anda
+            </h1>
+            <a href="{{ url_for('create_task') }}" class="btn btn-success">
+                <i class="fas fa-plus-circle"></i> Buat Tugas Baru
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="fas fa-filter text-muted"></i> Filter & Cari
+                </h5>
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="status_filter" class="form-label">Status</label>
+                        <select class="form-select" id="status_filter" name="status" onchange="this.form.submit()">
+                            <option value="all" {% if filter_status == 'all' %}selected{% endif %}>
+                                Semua Status
+                            </option>
+                            <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>
+                                Pending (Tertunda)
+                            </option>
+                            <option value="in_progress" {% if filter_status == 'in_progress' %}selected{% endif %}>
+                                In Progress (Sedang Dikerjakan)
+                            </option>
+                            <option value="completed" {% if filter_status == 'completed' %}selected{% endif %}>
+                                Completed (Selesai)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="priority_filter" class="form-label">Prioritas</label>
+                        <select class="form-select" id="priority_filter" name="priority" onchange="this.form.submit()">
+                            <option value="all" {% if filter_priority == 'all' %}selected{% endif %}>
+                                Semua Prioritas
+                            </option>
+                            <option value="4" {% if filter_priority == '4' %}selected{% endif %}>
+                                Urgent (Sangat Penting)
+                            </option>
+                            <option value="3" {% if filter_priority == '3' %}selected{% endif %}>
+                                High (Tinggi)
+                            </option>
+                            <option value="2" {% if filter_priority == '2' %}selected{% endif %}>
+                                Medium (Sedang)
+                            </option>
+                            <option value="1" {% if filter_priority == '1' %}selected{% endif %}>
+                                Low (Rendah)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="reset" class="form-label">&nbsp;</label>
+                        <a href="{{ url_for('list_tasks') }}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-redo"></i> Reset Filter
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tasks Table -->
+<div class="row">
+    <div class="col-12">
+        {% if tasks %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">Total: <strong>{{ tasks|length }}</strong> tugas</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th width="35%">Judul Tugas</th>
+                                <th width="12%">Prioritas</th>
+                                <th width="15%">Deadline</th>
+                                <th width="12%">Status</th>
+                                <th width="10%">Sisa Waktu</th>
+                                <th width="16%">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr class="{% if task.is_overdue %}table-danger{% elif task.status == 'completed' %}table-success opacity-75{% endif %}">
+                                <!-- Title -->
+                                <td>
+                                    <strong>{{ task.title }}</strong>
+                                    {% if task.description %}
+                                    <br>
+                                    <small class="text-muted">{{ task.description[:50] }}{% if task.description|length > 50 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Priority Badge -->
+                                <td>
+                                    {% if task.priority == 4 %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-exclamation"></i> Urgent
+                                    </span>
+                                    {% elif task.priority == 3 %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-arrow-up"></i> High
+                                    </span>
+                                    {% elif task.priority == 2 %}
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-minus"></i> Medium
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-arrow-down"></i> Low
+                                    </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Deadline -->
+                                <td>
+                                    <small>
+                                        {{ task.deadline.strftime('%d %b %Y') }}
+                                        <br>
+                                        <span class="text-muted">{{ task.deadline.strftime('%H:%M') }}</span>
+                                    </small>
+                                </td>
+
+                                <!-- Status -->
+                                <td>
+                                    {% if task.status == 'pending' %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-circle"></i> Pending
+                                    </span>
+                                    {% elif task.status == 'in_progress' %}
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-spinner"></i> In Progress
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check-circle"></i> Completed
+                                    </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Remaining Time -->
+                                <td>
+                                    {% if task.status == 'completed' %}
+                                    <small class="text-success">
+                                        <i class="fas fa-check"></i> Selesai
+                                    </small>
+                                    {% elif task.is_overdue %}
+                                    <small class="text-danger fw-bold">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        {{ -task.days_until_deadline }} hari
+                                    </small>
+                                    {% else %}
+                                    <small class="text-info">
+                                        {{ task.days_until_deadline }} hari
+                                    </small>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Actions -->
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <!-- Toggle Status Button -->
+                                        <form method="POST" action="{{ url_for('toggle_task_status', task_id=task.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-outline-info" title="Toggle status" onclick="return confirm('Ubah status tugas?')">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Edit Button -->
+                                        <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn-outline-primary" title="Edit tugas">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+
+                                        <!-- Delete Button -->
+                                        <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-outline-danger" title="Hapus tugas" onclick="return confirm('Apakah Anda yakin ingin menghapus tugas ini?')">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+                <h4 class="text-muted">Tidak Ada Tugas</h4>
+                <p class="text-muted mb-3">Tidak ada tugas yang sesuai dengan filter Anda.</p>
+                <a href="{{ url_for('create_task') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Buat Tugas Baru
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="row mt-4">
+    <div class="col-12">
+        <small class="text-muted">
+            <i class="fas fa-info-circle"></i>
+            <strong>Legenda:</strong>
+            Tugas disortir berdasarkan status (pending terlebih dahulu), prioritas (urgent terlebih dahulu), dan deadline (terdekat terlebih dahulu).
+            Tugas yang sudah melewati deadline ditampilkan dengan latar belakang merah.
+        </small>
+    </div>
+</div>
+{% endblock %}

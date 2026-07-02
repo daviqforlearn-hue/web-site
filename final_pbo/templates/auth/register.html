@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Registrasi - Task Management System{% endblock %}
+
+{% block container_class %}container{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 mt-5">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-4">
+                    <i class="fas fa-user-plus text-primary"></i> Registrasi Akun
+                </h2>
+
+                <form method="POST" novalidate>
+                    <!-- Full Name Field -->
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Nama Lengkap</label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="full_name" 
+                            name="full_name" 
+                            required
+                            placeholder="Masukkan nama lengkap Anda"
+                            value="{{ request.form.get('full_name', '') }}"
+                        >
+                        <small class="form-text text-muted">Wajib diisi</small>
+                    </div>
+
+                    <!-- Username Field -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="username" 
+                            name="username" 
+                            required
+                            placeholder="Username (minimal 3 karakter)"
+                            value="{{ request.form.get('username', '') }}"
+                            minlength="3"
+                        >
+                        <small class="form-text text-muted">Minimal 3 karakter, hanya huruf, angka, dan underscore</small>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input 
+                            type="email" 
+                            class="form-control" 
+                            id="email" 
+                            name="email" 
+                            required
+                            placeholder="Contoh: user@example.com"
+                            value="{{ request.form.get('email', '') }}"
+                        >
+                        <small class="form-text text-muted">Gunakan email yang valid dan belum terdaftar</small>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input 
+                            type="password" 
+                            class="form-control" 
+                            id="password" 
+                            name="password" 
+                            required
+                            placeholder="Password (minimal 6 karakter)"
+                            minlength="6"
+                        >
+                        <small class="form-text text-muted">Minimal 6 karakter untuk keamanan</small>
+                    </div>
+
+                    <!-- Password Confirmation Field -->
+                    <div class="mb-4">
+                        <label for="password_confirm" class="form-label">Konfirmasi Password</label>
+                        <input 
+                            type="password" 
+                            class="form-control" 
+                            id="password_confirm" 
+                            name="password_confirm" 
+                            required
+                            placeholder="Ulangi password Anda"
+                            minlength="6"
+                        >
+                        <small class="form-text text-muted">Pastikan password sama dengan di atas</small>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-check-circle"></i> Daftar Sekarang
+                    </button>
+                </form>
+
+                <!-- Login Link -->
+                <div class="text-center mt-4">
+                    <p class="mb-0">
+                        Sudah punya akun? 
+                        <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold">
+                            Login di sini
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="alert alert-info mt-3" role="alert">
+            <i class="fas fa-info-circle"></i>
+            <strong>Informasi:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Username dan email harus unik (tidak boleh duplikasi)</li>
+                <li>Password akan dienkripsi untuk keamanan</li>
+                <li>Setelah registrasi, Anda dapat login dengan username/password</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

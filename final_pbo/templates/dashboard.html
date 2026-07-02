@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Task Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-chart-line text-primary"></i> Selamat Datang, {{ user.full_name }}!
+        </h1>
+        <small class="text-muted">Kelola deadline dan prioritas tugas Anda dengan efisien</small>
+    </div>
+</div>
+
+<!-- User Info Card -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-user-circle text-info"></i> Informasi Pengguna
+                </h5>
+                <hr>
+                <dl class="row">
+                    <dt class="col-sm-4">Nama:</dt>
+                    <dd class="col-sm-8"><strong>{{ user.full_name }}</strong></dd>
+                    
+                    <dt class="col-sm-4">Username:</dt>
+                    <dd class="col-sm-8"><code>{{ user.username }}</code></dd>
+                    
+                    <dt class="col-sm-4">Email:</dt>
+                    <dd class="col-sm-8">{{ user.email }}</dd>
+                    
+                    <dt class="col-sm-4">Bergabung:</dt>
+                    <dd class="col-sm-8">
+                        <small class="text-muted">
+                            {{ user.created_at.strftime('%d %B %Y') }}
+                        </small>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-lightning-bolt text-warning"></i> Aksi Cepat
+                </h5>
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('create_task') }}" class="btn btn-success">
+                        <i class="fas fa-plus-circle"></i> Buat Tugas Baru
+                    </a>
+                    <a href="{{ url_for('list_tasks') }}" class="btn btn-info">
+                        <i class="fas fa-list"></i> Lihat Semua Tugas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="card-text opacity-75">Total Tugas</small>
+                        <h3 class="card-title mb-0">{{ stats.total }}</h3>
+                    </div>
+                    <i class="fas fa-tasks fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="card-text opacity-75">Tertunda</small>
+                        <h3 class="card-title mb-0">{{ stats.pending }}</h3>
+                    </div>
+                    <i class="fas fa-hourglass-half fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="card-text opacity-75">Sedang Dikerjakan</small>
+                        <h3 class="card-title mb-0">{{ stats.in_progress }}</h3>
+                    </div>
+                    <i class="fas fa-spinner fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="card-text opacity-75">Selesai</small>
+                        <h3 class="card-title mb-0">{{ stats.completed }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overdue Alert -->
+    {% if stats.overdue > 0 %}
+    <div class="col-12">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Peringatan!</strong> 
+            Anda memiliki <strong>{{ stats.overdue }}</strong> tugas yang sudah melewati deadline.
+            <a href="{{ url_for('list_tasks') }}" class="alert-link">Lihat tugas sekarang</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Upcoming Tasks -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">
+                    <i class="fas fa-list-ul text-primary"></i> Tugas Mendatang (Prioritas Tinggi)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_tasks %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="40%">Judul Tugas</th>
+                                <th width="15%">Prioritas</th>
+                                <th width="20%">Deadline</th>
+                                <th width="15%">Status</th>
+                                <th width="10%">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in upcoming_tasks %}
+                            <tr class="{% if task.is_overdue %}table-danger{% endif %}">
+                                <td>
+                                    <strong>{{ task.title }}</strong>
+                                    {% if task.is_overdue %}
+                                    <br>
+                                    <span class="badge bg-danger">Lewat Deadline</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if task.priority == 4 %}
+                                    <span class="badge bg-danger">Urgent</span>
+                                    {% elif task.priority == 3 %}
+                                    <span class="badge bg-warning">High</span>
+                                    {% elif task.priority == 2 %}
+                                    <span class="badge bg-info">Medium</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Low</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>
+                                        {{ task.deadline.strftime('%d %b %Y, %H:%M') }}
+                                        <br>
+                                        {% if task.days_until_deadline >= 0 %}
+                                        <span class="text-muted">({{ task.days_until_deadline }} hari lagi)</span>
+                                        {% else %}
+                                        <span class="text-danger">({{ -task.days_until_deadline }} hari yang lalu)</span>
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if task.status == 'pending' %}
+                                    <span class="badge bg-secondary">Pending</span>
+                                    {% elif task.status == 'in_progress' %}
+                                    <span class="badge bg-primary">In Progress</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Completed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('edit_task', task_id=task.id) }}" 
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit tugas">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info mb-0" role="alert">
+                    <i class="fas fa-smile"></i>
+                    Tidak ada tugas mendatang. Selamat, Anda terbebas dari deadline!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
